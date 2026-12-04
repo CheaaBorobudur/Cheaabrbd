@@ -898,7 +898,7 @@ function qrisInfo(t){
   const ps=(t.pembayaran&&t.pembayaran.length)?t.pembayaran:(t.metode==='QRIS'?[{metode:'QRIS',jumlah:t.total}]:[]);
   const q=ps.filter(x=>x.metode==='QRIS');if(!q.length)return '';
   const jml=q.reduce((a,x)=>a+Number(x.jumlah||0),0),adm=q.reduce((a,x)=>a+qrisAdm(x.jumlah),0);
-  return adm>0?`<br><span style="color:var(--warn)">QRIS ${rp(jml)} · biaya admin 0,3% <b>${rp(adm)}</b> · diterima bersih <b>${rp(jml-adm)}</b></span>`:`<br><span style="color:var(--mut)">QRIS ${rp(jml)} · tanpa biaya admin (${rp(QRIS_MIN)} ke bawah)</span>`;
+  return adm>0?`<br><span style="color:var(--warn)">QRIS ${rp(jml)} · biaya admin 0,3% <b>${rp(adm)}</b> · diterima bersih <b>${rp(jml-adm)}</b></span>`:`<br><span style="color:var(--mut)">QRIS ${rp(jml)} · tanpa biaya admin</span>`;
 }
 const mtxt=t=>t.metode?t.metode+(t.rincian?' - '+t.rincian:''):'';
 function metodeUI(m,r,l){
@@ -1816,7 +1816,7 @@ function showNota(t){
    nm.classList.toggle('hide',!bisa);
    if(bisa){
      const baris=ps.length?ps:(t.metode?[{id:'',waktu:t.waktu,metode:t.metode,rincian:t.rincian,jumlah:t.total}]:[]);
-     nm.innerHTML='<small style="color:var(--mut)">Metode pembayaran (master bisa mengubah jika salah pilih)</small>'+baris.map(x=>`<div class="row" style="justify-content:space-between;align-items:center;margin-top:4px;flex-wrap:nowrap"><span style="min-width:0">${tglPendek(x.waktu)} · <b>${esc(mtxt(x))}</b> · ${rp(x.jumlah)}${x.metode==='QRIS'?(qrisAdm(x.jumlah)>0?`<br><small style="color:var(--warn)">biaya admin QRIS 0,3%: ${rp(qrisAdm(x.jumlah))} · diterima bersih ${rp(x.jumlah-qrisAdm(x.jumlah))}</small>`:'<br><small style="color:var(--mut)">QRIS Rp500.000 ke bawah: tanpa biaya admin</small>'):''}${x.metodeAwal?`<br><small style="color:var(--warn)">diubah dari ${esc(x.metodeAwal)}${x.rincianAwal?' - '+esc(x.rincianAwal):''} oleh ${esc(x.diubahOleh||'')}${x.alasanUbah?': '+esc(x.alasanUbah):''}</small>`:''}</span><button onclick="mtBuka('${esc(x.id||'')}')" style="flex:none">Ubah metode</button></div>`).join('');
+     nm.innerHTML='<small style="color:var(--mut)">Metode pembayaran (master bisa mengubah jika salah pilih)</small>'+baris.map(x=>`<div class="row" style="justify-content:space-between;align-items:center;margin-top:4px;flex-wrap:nowrap"><span style="min-width:0">${tglPendek(x.waktu)} · <b>${esc(mtxt(x))}</b> · ${rp(x.jumlah)}${x.metode==='QRIS'?(qrisAdm(x.jumlah)>0?`<br><small style="color:var(--warn)">biaya admin QRIS 0,3%: ${rp(qrisAdm(x.jumlah))} · diterima bersih ${rp(x.jumlah-qrisAdm(x.jumlah))}</small>`:'<br><small style="color:var(--mut)">QRIS: tanpa biaya admin</small>'):''}${x.metodeAwal?`<br><small style="color:var(--warn)">diubah dari ${esc(x.metodeAwal)}${x.rincianAwal?' - '+esc(x.rincianAwal):''} oleh ${esc(x.diubahOleh||'')}${x.alasanUbah?': '+esc(x.alasanUbah):''}</small>`:''}</span><button onclick="mtBuka('${esc(x.id||'')}')" style="flex:none">Ubah metode</button></div>`).join('');
    }}
   $('#modal').classList.remove('hide');
 }
