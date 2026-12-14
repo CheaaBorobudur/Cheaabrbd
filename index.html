@@ -391,6 +391,7 @@ button.bz::after{content:'';position:absolute;right:8px;top:50%;width:14px;heigh
         <div style="font-weight:700;margin-bottom:6px">Rekap packing (khusus master)</div>
         <div class="row" style="align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap"><label style="margin:0">Tanggal</label><input type="date" id="pk_tgl" onchange="pkMuat()" style="width:auto"><button onclick="$('#pk_tgl').value=hariWIB();pkMuat()">Hari ini</button></div>
         <div id="pkInfoData" style="color:var(--mut);margin-bottom:8px"></div>
+        <div id="pkLiburBtn" style="margin-bottom:8px"></div>
         <div id="pkAdm"></div>
         <div id="pkLain"></div>
         <div id="pkLap"></div>
@@ -3417,6 +3418,7 @@ function pkRender(){
   $('#pkHari').innerHTML=PK.baru.length?`<small style="color:var(--mut)">Scan terakhir dari perangkat ini</small>${PK.baru.map(i=>`<div class="vsr"><span>${pkJam(i.ms)} · <span class="mono">${esc(i.resi)}</span></span></div>`).join('')}`:'';
   $('#pkRetList').innerHTML='';
   if(document.activeElement!==$('#pks_nom')&&document.activeElement!==$('#pks_jam')&&document.activeElement!==$('#pks_mnt')&&document.activeElement!==$('#pks_libur')&&j.set){$('#pks_libur').value=(j.set.libur||[]).join('\n');$('#pks_nom').value=j.set.nominal;$('#pks_jam').value=j.set.jamMalam;$('#pks_mnt').value=j.set.menitInstan}
+  $('#pkLiburBtn').innerHTML=j.libur==='Minggu'?'':`<button onclick="pkLiburUbah()">${j.libur?'Batalkan libur tanggal ini':'Tandai tanggal ini admin libur'}</button>`;
   $('#pkInfoData').innerHTML=(j.libur?`<div style="margin-bottom:6px"><span class="pkc pkw">Libur: ${esc(j.libur)}</span> <small style="color:var(--mut)">Admin libur. Paket yang diatur hari ini boleh discan di hari kerja berikutnya, dan tidak masuk daftar tidak discan hari ini.</small></div>`:'')+(j.nPesanan?`Data pesanan: ${j.nPesanan} pesanan, pesanan terbaru dibuat ${j.dataSampai?pkWkt(j.dataSampai):'-'}. Unggah Excel terbaru supaya scan terbaru bisa dinilai.`:'<b style="color:#a50e0e">Belum ada data pesanan.</b> Unggah Excel Shopee / TikTok Shop dulu supaya scan bisa dinilai.');
   $('#pkAdm').innerHTML=(j.adm&&j.adm.length)?j.adm.map((a,n)=>{
     const r=a.ringkas,by=a.bayar;
@@ -3444,6 +3446,13 @@ async function pkHapus(resi){
 async function pkReturHapus(resi){
   if(!confirm('Hapus catatan retur resi '+resi+'?'))return;
   const j=await pkApi({action:'packReturHapus',resi,lihat:PK.tgl});if(j){PK.d=j;pkRender()}
+}
+async function pkLiburUbah(){
+  const j=PK.d;if(!j||!j.set)return;const t=PK.tgl||hariWIB(),ada=(j.set.libur||[]).indexOf(t)>=0;
+  const lb=ada?j.set.libur.filter(x=>x!==t):(j.set.libur||[]).concat([t]);
+  if(!confirm(ada?'Batalkan libur admin pada '+t+'?':'Tandai '+t+' sebagai hari libur admin? Penilaian scan tanggal ini dan sebelumnya dihitung ulang.'))return;
+  const r=await pkApi({action:'packSimpan',nominal:j.set.nominal,jamMalam:j.set.jamMalam,menitInstan:j.set.menitInstan,libur:lb,lihat:t});
+  if(r){PK.d=r;pkRender()}
 }
 async function pkSimpan(){
   const j=await pkApi({action:'packSimpan',nominal:$('#pks_nom').value.trim(),jamMalam:$('#pks_jam').value.trim(),menitInstan:$('#pks_mnt').value.trim(),libur:$('#pks_libur').value.split(/[\s,]+/).filter(Boolean),lihat:PK.tgl||hariWIB()});
